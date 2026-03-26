@@ -1,0 +1,29 @@
+Assignment 4 Refactor Plan
+
+Collections that will change
+The shifts collection will change by embedding employee ObjectId values inside an employees array instead of referencing assignments through a separate collection.
+The employees collection will remove the employeeId field and rely only on MongoDB ObjectId (_id).
+The assignments collection will be removed completely because shift documents will now store employee references directly.
+
+Persistence functions that must be modified or removed
+Functions that previously accessed assignment data must be removed.
+Functions that retrieved shift assignments must now read employee ObjectIds from the employees array inside each shift document.
+Functions that created assignments must instead push employee ObjectIds directly into the shift employees array.
+Functions that used employeeId or shiftId must be updated to use MongoDB ObjectId values.
+
+Changes required to business logic functions
+Business logic that previously depended on assignment relationships must be rewritten to work with embedded employee arrays.
+Shift creation logic must initialize an empty employees array.
+Employee assignment logic must insert ObjectIds into the shift employees array instead of inserting documents into the assignments collection.
+Employee lookup operations must convert string ids into ObjectId format.
+
+Effect of embedded arrays on update operations
+Embedded arrays simplify lookup operations because assignments can be retrieved directly from the shift document.
+Update operations must now modify arrays using push and pull operations.
+Deleting employees from shifts requires removing ObjectIds from the employees array instead of deleting assignment documents.
+
+Risks or anticipated complications
+Existing references using employeeId and shiftId may break if not fully replaced.
+String ids must be converted to ObjectId format before database queries.
+Application routes that depended on assignment collection joins must be updated.
+Testing is required to confirm that all shift assignment functionality continues working after migration.
